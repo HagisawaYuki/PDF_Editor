@@ -21,7 +21,7 @@ export default function Home() {
 
   return (
     <Box display="flex" justifyContent='center'>
-      <Box bg="#EEE" w="40%" marginTop="5%" padding="5%" paddingTop="3%" paddingBottom="5%">
+      <Box bg="#EEE" w="80%" marginTop="5%" padding="5%" paddingTop="3%" paddingBottom="5%">
         <Box margin="5%">
           <Text as="b" fontSize="2xl">編集内容を選択</Text>
         </Box>

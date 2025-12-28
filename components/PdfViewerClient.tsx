@@ -5,9 +5,11 @@ import "react-pdf/dist/Page/AnnotationLayer.css";
 
 import { Document, Page, pdfjs } from "react-pdf";
 import { useEffect, useState } from "react";
-import { Box, Button, Checkbox, Input, InputGroup, Text } from "@chakra-ui/react";
+import { Box, Button, Checkbox, Input, InputGroup, Stack, Text } from "@chakra-ui/react";
 
-pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.mjs";
+// pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.mjs";
+pdfjs.GlobalWorkerOptions.workerSrc = 
+  `https://unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.mjs`;
 
 type Props = {
   file: File;
@@ -37,9 +39,19 @@ export default function PdfViewerClient({ file }: Props) {
     };
 
     // ファイルが変わったときだけ作成
-    if (!fileUrl) {
-        setFileUrl(URL.createObjectURL(file));
-    }
+    // if (!fileUrl) {
+    //     setFileUrl(URL.createObjectURL(file));
+    // }
+
+    useEffect(() => {
+        if (file) {
+            const url = URL.createObjectURL(file);
+            // eslint-disable-next-line react-hooks/set-state-in-effect
+            setFileUrl(url);
+
+            return () => URL.revokeObjectURL(url);
+        }
+    }, [file]);
 
     const sendSelectedDeletePages = async (pages: number[]) => {
         if (!file) {
@@ -54,7 +66,10 @@ export default function PdfViewerClient({ file }: Props) {
 
         // 配列は JSON にして送る
         formData.append("pages", JSON.stringify(pages));
-        const res = await fetch("http://localhost:8000/pdf/delete", {
+        // console.log("API URL:", process.env.NEXT_PUBLIC_API_URL);
+
+        // const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/pdf/delete`, {
+        const res = await fetch("https://backend-wandering-tree-6426.fly.dev/pdf/delete", {
             method: "POST",
             body: formData,
         });
@@ -73,15 +88,15 @@ export default function PdfViewerClient({ file }: Props) {
 
     return (
         <Box>
-            <Box mb="5%" mt="5%">
-                <Text as="b">ダウンロードPDFファイルの名前を入力</Text>
-                <InputGroup endAddon=".pdf">
+            <Stack mb="5%" mt="5%">
+                <Text as="b">削除後のPDFファイル名を入力</Text>
+                <InputGroup endAddon=".pdf" bg="white">
                     <Input 
                         value={fileName}
                         onChange={(e) => setFileName(e.target.value)}
                     ></Input>
                 </InputGroup>
-            </Box>
+            </Stack>
             
             
             <Button
@@ -93,7 +108,7 @@ export default function PdfViewerClient({ file }: Props) {
             >
                 削除してダウンロード
             </Button>
-            <Box maxH="80vh" overflowX="auto" overflowY="auto" w="50%">
+            <Box maxH="80vh" overflowX="auto" overflowY="auto">
                 <Document
                     file={fileUrl}
                     onLoadSuccess={({ numPages }) => setNumPages(numPages)}
